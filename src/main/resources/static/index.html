@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Parkside Garage</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172b2b;
+            --muted: #647777;
+            --green: #146b55;
+            --pale: #edf4ef;
+            --line: #dce5df;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f2;
+            color: var(--ink);
+            font: 16px/1.5 system-ui, sans-serif;
+        }
+
+        header {
+            padding: 1.2rem max(1.25rem, calc((100% - 1040px) / 2));
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            font-weight: 750;
+            letter-spacing: -.03em;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 2.4rem;
+            height: 2.4rem;
+            color: white;
+            background: var(--green);
+            border-radius: .8rem;
+        }
+
+        main {
+            width: min(1040px, calc(100% - 2rem));
+            margin: 2.5rem auto;
+        }
+
+        .intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            letter-spacing: -.055em;
+            line-height: 1.08;
+        }
+
+        .intro p, .muted {
+            color: var(--muted);
+        }
+
+        .intro p {
+            margin: .6rem 0 0;
+        }
+
+        .status-pill {
+            white-space: nowrap;
+            padding: .55rem .85rem;
+            border-radius: 999px;
+            background: var(--pale);
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 1.2rem;
+            align-items: start;
+        }
+
+        .card {
+            padding: 1.4rem;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 1.1rem;
+            box-shadow: 0 8px 26px #173a2910;
+        }
+
+        .card h2 {
+            margin: 0 0 .25rem;
+            font-size: 1.15rem;
+        }
+
+        .card > p {
+            margin: 0 0 1.1rem;
+            font-size: .92rem;
+            color: var(--muted);
+        }
+
+        .spaces {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: .6rem;
+        }
+
+        .space {
+            position: relative;
+            display: grid;
+            min-height: 115px;
+            place-content: center;
+            gap: .35rem;
+            padding: .5rem;
+            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: .8rem;
+            background: #fbfcfa;
+        }
+
+        .space.free {
+            border-color: #b7d9ca;
+            background: #f1f8f3;
+            color: var(--green);
+        }
+
+        .space.taken {
+            background: #f4f5f4;
+            color: #788483;
+        }
+
+        .space strong {
+            font-size: 1.1rem;
+        }
+
+        .space small {
+            overflow: hidden;
+            max-width: 100%;
+            text-overflow: ellipsis;
+            font-size: .7rem;
+        }
+
+        .car {
+            font-size: 1.3rem;
+        }
+
+        .forms {
+            display: grid;
+            gap: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin: .85rem 0 .35rem;
+            font-size: .86rem;
+            font-weight: 650;
+        }
+
+        input, select {
+            width: 100%;
+            min-height: 2.8rem;
+            padding: .65rem .75rem;
+            color: var(--ink);
+            background: white;
+            border: 1px solid #cbd7d0;
+            border-radius: .55rem;
+            font: inherit;
+        }
+
+        button {
+            min-height: 2.8rem;
+            width: 100%;
+            margin-top: 1rem;
+            padding: .65rem .9rem;
+            color: white;
+            background: var(--green);
+            border: 0;
+            border-radius: .55rem;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0e5744;
+        }
+
+        button:disabled {
+            background: #94a49b;
+            cursor: not-allowed;
+        }
+
+        .message {
+            min-height: 1.3rem;
+            margin: .65rem 0 0;
+            font-size: .9rem;
+        }
+
+        .message.error {
+            color: #a43c31;
+        }
+
+        .message.success {
+            color: var(--green);
+        }
+
+        .pricing {
+            margin-top: 1.2rem;
+            padding: 1rem 1.1rem;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: .9rem;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .pricing strong {
+            color: var(--ink);
+        }
+
+        @media (max-width: 720px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .intro {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .spaces {
+                gap: .35rem;
+            }
+
+            .space {
+                min-height: 95px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .space {
+                min-height: 82px;
+            }
+
+            .space small {
+                font-size: .62rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand"><span class="brand-mark">P</span><span>Parkside Garage</span></div>
+</header>
+<main>
+    <section class="intro">
+        <div><h1>Welcome to your spot.</h1>
+            <p>Enter, park, and go. We’ll take care of the clock.</p></div>
+        <div id="garage-status" class="status-pill" aria-live="polite">Checking spaces…</div>
+    </section>
+    <div class="layout">
+        <section class="card" aria-labelledby="spaces-title">
+            <h2 id="spaces-title">The garage</h2>
+            <p>Five spaces, updated live from the parking system.</p>
+            <div class="spaces" id="spaces" aria-live="polite"></div>
+            <div class="pricing"><strong>Simple pricing</strong><br>€0.50 per started 10 minutes for the first 3 hours,
+                then €0.30 per started 10 minutes.
+            </div>
+        </section>
+        <div class="forms">
+            <section class="card" aria-labelledby="entry-title">
+                <h2 id="entry-title">Drive in</h2>
+                <p>Check in at the gate and choose a free space.</p>
+                <form id="entry-form">
+                    <label for="entry-registration">Registration number</label>
+                    <input id="entry-registration" name="registrationNumber" maxlength="20" autocomplete="off"
+                           placeholder="ABC-123" required>
+                    <label for="space-number">Choose a space</label>
+                    <select id="space-number" name="spaceNumber" required></select>
+                    <button id="entry-button" type="submit">Open gate and park</button>
+                    <p class="message" id="entry-message" aria-live="polite"></p>
+                </form>
+            </section>
+            <section class="card" aria-labelledby="exit-title">
+                <h2 id="exit-title">Drive out</h2>
+                <p>Enter the registration number to check out and see the cost.</p>
+                <form id="exit-form">
+                    <label for="exit-registration">Registration number</label>
+                    <input id="exit-registration" name="registrationNumber" maxlength="20" autocomplete="off"
+                           placeholder="ABC-123" required>
+                    <button type="submit">Calculate fee and exit</button>
+                    <p class="message" id="exit-message" aria-live="polite"></p>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+<script>
+    const spacesElement = document.querySelector('#spaces');
+    const statusElement = document.querySelector('#garage-status');
+    const spaceSelect = document.querySelector('#space-number');
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {'Content-Type': 'application/json', ...options.headers}
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message || body.detail || 'The request could not be completed.');
+        return body;
+    }
+
+    async function refreshGarage() {
+        const status = await request('/api/parking/status');
+        statusElement.textContent = status.full ? 'Garage full' : `${status.occupied} of ${status.capacity} spaces occupied`;
+        spacesElement.replaceChildren();
+        spaceSelect.replaceChildren();
+        status.spaces.forEach(space => {
+            const tile = document.createElement('div');
+            tile.className = `space ${space.occupied ? 'taken' : 'free'}`;
+            tile.innerHTML = `<span class="car" aria-hidden="true">${space.occupied ? '🚙' : '·'}</span><strong>${space.number}</strong><small>${space.occupied ? escapeHtml(space.registrationNumber) : 'Available'}</small>`;
+            spacesElement.append(tile);
+            if (!space.occupied) {
+                const option = document.createElement('option');
+                option.value = space.number;
+                option.textContent = `Space ${space.number}`;
+                spaceSelect.append(option);
+            }
+        });
+        if (!spaceSelect.options.length) {
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = 'No spaces available';
+            spaceSelect.append(option);
+        }
+        document.querySelector('#entry-button').disabled = status.full;
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[character]));
+    }
+
+    function showMessage(element, message, type) {
+        element.textContent = message;
+        element.className = `message ${type}`;
+    }
+
+    document.querySelector('#entry-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const message = document.querySelector('#entry-message');
+        const form = new FormData(event.currentTarget);
+        try {
+            const ticket = await request('/api/parking/entry', {
+                method: 'POST',
+                body: JSON.stringify({
+                    registrationNumber: form.get('registrationNumber'),
+                    spaceNumber: Number(form.get('spaceNumber'))
+                })
+            });
+            showMessage(message, `${ticket.registrationNumber} parked in space ${ticket.spaceNumber}. Welcome!`, 'success');
+            event.currentTarget.reset();
+            await refreshGarage();
+        } catch (error) {
+            showMessage(message, error.message, 'error');
+            await refreshGarage();
+        }
+    });
+
+    document.querySelector('#exit-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const message = document.querySelector('#exit-message');
+        const form = new FormData(event.currentTarget);
+        try {
+            const receipt = await request('/api/parking/exit', {
+                method: 'POST', body: JSON.stringify({registrationNumber: form.get('registrationNumber')})
+            });
+            showMessage(message, `Fee: €${receipt.amount} for ${receipt.durationMinutes} minute(s). Have a safe drive!`, 'success');
+            event.currentTarget.reset();
+            await refreshGarage();
+        } catch (error) {
+            showMessage(message, error.message, 'error');
+        }
+    });
+
+    refreshGarage().catch(error => {
+        statusElement.textContent = 'Garage unavailable';
+        showMessage(document.querySelector('#entry-message'), error.message, 'error');
+    });
+    window.setInterval(() => refreshGarage().catch(() => {
+        statusElement.textContent = 'Garage unavailable';
+    }), 15000);
+</script>
+</body>
+</html>
