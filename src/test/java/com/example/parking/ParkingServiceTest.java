@@ -1,8 +1,8 @@
 package com.example.parking;
 
-import com.example.parking.ParkingDtos.ExitReceipt;
-import com.example.parking.ParkingDtos.ParkingStatus;
 import com.example.parking.api.ParkingException;
+import com.example.parking.api.data.ExitReceipt;
+import com.example.parking.api.data.ParkingStatus;
 import com.example.parking.domain.ParkingSessionRepository;
 import com.example.parking.service.ParkingService;
 import org.junit.jupiter.api.BeforeEach;

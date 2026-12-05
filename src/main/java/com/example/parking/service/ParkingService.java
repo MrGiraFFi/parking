@@ -1,10 +1,10 @@
 package com.example.parking.service;
 
-import com.example.parking.ParkingDtos.ExitReceipt;
-import com.example.parking.ParkingDtos.ParkingSpace;
-import com.example.parking.ParkingDtos.ParkingStatus;
-import com.example.parking.ParkingDtos.ParkingTicket;
 import com.example.parking.api.ParkingException;
+import com.example.parking.api.data.ExitReceipt;
+import com.example.parking.api.data.ParkingSpace;
+import com.example.parking.api.data.ParkingStatus;
+import com.example.parking.api.data.ParkingTicket;
 import com.example.parking.domain.ParkingSession;
 import com.example.parking.domain.ParkingSessionRepository;
 import org.springframework.http.HttpStatus;

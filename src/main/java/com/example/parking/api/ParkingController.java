@@ -1,6 +1,6 @@
 package com.example.parking.api;
 
-import com.example.parking.ParkingDtos.*;
+import com.example.parking.api.data.*;
 import com.example.parking.service.ParkingService;
 import org.springframework.web.bind.annotation.*;
 
