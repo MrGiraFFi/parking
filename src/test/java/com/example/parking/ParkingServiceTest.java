@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+//TODO should not be necessary to start application for these tests. SpringTest?
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:parking-test;DB_CLOSE_DELAY=-1",
         "spring.jpa.hibernate.ddl-auto=create-drop"
@@ -38,7 +39,7 @@ class ParkingServiceTest {
 
         assertThrows(ParkingException.class, () -> parkingService.park("xyz-987", 1));
         ParkingStatus status = parkingService.status();
-        assertEquals(1, status.occupied());
+        assertEquals(1, status.occupiedSpaces());
         assertFalse(status.full());
         assertEquals("ABC-123", status.spaces().getFirst().registerNumber());
     }
@@ -61,6 +62,6 @@ class ParkingServiceTest {
 
         assertEquals("OUT-123", receipt.registerNumber());
         assertTrue(receipt.amountCents() >= 0);
-        assertEquals(0, parkingService.status().occupied());
+        assertEquals(0, parkingService.status().occupiedSpaces());
     }
 }
