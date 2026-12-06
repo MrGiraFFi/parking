@@ -1,6 +1,10 @@
 package com.example.parking.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.time.Instant;
 
@@ -12,7 +16,7 @@ public class ParkingSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String registrationNumber;
+    private String registerNumber;
 
     private int spaceNumber;
 
@@ -25,8 +29,8 @@ public class ParkingSession {
     protected ParkingSession() {
     }
 
-    public ParkingSession(String registrationNumber, int spaceNumber, Instant entryTime) {
-        this.registrationNumber = registrationNumber;
+    public ParkingSession(String registerNumber, int spaceNumber, Instant entryTime) {
+        this.registerNumber = registerNumber;
         this.spaceNumber = spaceNumber;
         this.entryTime = entryTime;
     }
@@ -35,8 +39,8 @@ public class ParkingSession {
         return id;
     }
 
-    public String getRegistrationNumber() {
-        return registrationNumber;
+    public String getRegisterNumber() {
+        return registerNumber;
     }
 
     public int getSpaceNumber() {

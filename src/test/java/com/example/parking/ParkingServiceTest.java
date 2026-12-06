@@ -10,7 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:parking-test;DB_CLOSE_DELAY=-1",
@@ -37,7 +40,7 @@ class ParkingServiceTest {
         ParkingStatus status = parkingService.status();
         assertEquals(1, status.occupied());
         assertFalse(status.full());
-        assertEquals("ABC-123", status.spaces().getFirst().registrationNumber());
+        assertEquals("ABC-123", status.spaces().getFirst().registerNumber());
     }
 
     @Test
@@ -56,7 +59,7 @@ class ParkingServiceTest {
 
         ExitReceipt receipt = parkingService.exit("OUT-123");
 
-        assertEquals("OUT-123", receipt.registrationNumber());
+        assertEquals("OUT-123", receipt.registerNumber());
         assertTrue(receipt.amountCents() >= 0);
         assertEquals(0, parkingService.status().occupied());
     }

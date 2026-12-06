@@ -14,10 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 @Service
@@ -34,23 +33,23 @@ public class ParkingService {
     @Transactional(readOnly = true)
     public ParkingStatus status() {
         List<ParkingSession> activeSessions = repository.findAllByExitTimeIsNullOrderBySpaceNumberAsc();
-        Map<Integer, ParkingSession> occupiedSpaces = new HashMap<>();
-        activeSessions.forEach(session -> occupiedSpaces.put(session.getSpaceNumber(), session));
 
-        List<ParkingSpace> spaces = IntStream.rangeClosed(1, CAPACITY).mapToObj(number -> {
-            ParkingSession session = occupiedSpaces.get(number);
-            return new ParkingSpace(number, session != null, session == null ? null : session.getRegistrationNumber());
-        }).toList();
+        List<ParkingSpace> spaces = new ArrayList<>();
+        IntStream.rangeClosed(1, CAPACITY).forEach(i -> {
+            ParkingSession occupied = activeSessions.stream().filter(session -> session.getSpaceNumber() == i).findFirst().orElse(null);
+            ParkingSpace space = new ParkingSpace(i, occupied != null, occupied == null ? null : occupied.getRegisterNumber());
+            spaces.add(space);
+        });
         return new ParkingStatus(CAPACITY, activeSessions.size(), activeSessions.size() >= CAPACITY, spaces);
     }
 
     @Transactional
-    public ParkingTicket park(String registrationNumber, Integer spaceNumber) {
-        String registration = normalizeRegistration(registrationNumber);
+    public ParkingTicket park(String registerNumber, Integer spaceNumber) {
+        String register = normalizeRegister(registerNumber);
         if (spaceNumber == null || spaceNumber < 1 || spaceNumber > CAPACITY) {
             throw new ParkingException(HttpStatus.BAD_REQUEST, "Choose a parking space from 1 to " + CAPACITY + ".");
         }
-        if (repository.findFirstByRegistrationNumberIgnoreCaseAndExitTimeIsNull(registration).isPresent()) {
+        if (repository.findFirstByRegisterNumberIgnoreCaseAndExitTimeIsNull(register).isPresent()) {
             throw new ParkingException(HttpStatus.CONFLICT, "This car is already parked.");
         }
         if (repository.findAllByExitTimeIsNullOrderBySpaceNumberAsc().size() >= CAPACITY) {
@@ -61,14 +60,14 @@ public class ParkingService {
         }
 
         Instant entryTime = Instant.now();
-        repository.save(new ParkingSession(registration, spaceNumber, entryTime));
-        return new ParkingTicket(registration, spaceNumber, entryTime);
+        repository.save(new ParkingSession(register, spaceNumber, entryTime));
+        return new ParkingTicket(register, spaceNumber, entryTime);
     }
 
     @Transactional
-    public ExitReceipt exit(String registrationNumber) {
-        String registration = normalizeRegistration(registrationNumber);
-        ParkingSession session = repository.findFirstByRegistrationNumberIgnoreCaseAndExitTimeIsNull(registration).orElseThrow(() -> new ParkingException(HttpStatus.NOT_FOUND, "No parked car has that registration."));
+    public ExitReceipt exit(String registerNumber) {
+        String register = normalizeRegister(registerNumber);
+        ParkingSession session = repository.findFirstByRegisterNumberIgnoreCaseAndExitTimeIsNull(register).orElseThrow(() -> new ParkingException(HttpStatus.NOT_FOUND, "No parked car has that register."));
 
         Instant exitTime = Instant.now();
         Duration duration = Duration.between(session.getEntryTime(), exitTime);
@@ -77,17 +76,17 @@ public class ParkingService {
         repository.save(session);
 
         long durationMinutes = duration.isNegative() || duration.isZero() ? 0 : (duration.getSeconds() + (duration.getNano() == 0 ? 59 : 60)) / 60;
-        return new ExitReceipt(registration, session.getSpaceNumber(), session.getEntryTime(), exitTime, durationMinutes, amountCents, BigDecimal.valueOf(amountCents, 2).toPlainString(), "EUR");
+        return new ExitReceipt(register, session.getSpaceNumber(), session.getEntryTime(), exitTime, durationMinutes, amountCents, BigDecimal.valueOf(amountCents, 2).toPlainString(), "EUR");
     }
 
-    private String normalizeRegistration(String registrationNumber) {
-        if (registrationNumber == null || registrationNumber.isBlank()) {
-            throw new ParkingException(HttpStatus.BAD_REQUEST, "Enter a registration number.");
+    private String normalizeRegister(String registerNumber) {
+        if (registerNumber == null || registerNumber.isBlank()) {
+            throw new ParkingException(HttpStatus.BAD_REQUEST, "Enter a register number.");
         }
-        String registration = registrationNumber.trim().toUpperCase(Locale.ROOT);
-        if (registration.length() > 20) {
-            throw new ParkingException(HttpStatus.BAD_REQUEST, "Registration number must be 20 characters or fewer.");
+        String register = registerNumber.trim().toUpperCase(Locale.ROOT);
+        if (register.length() > 20) {
+            throw new ParkingException(HttpStatus.BAD_REQUEST, "Register number must be 20 characters or fewer.");
         }
-        return registration;
+        return register;
     }
 }

@@ -9,7 +9,7 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
 
     List<ParkingSession> findAllByExitTimeIsNullOrderBySpaceNumberAsc();
 
-    Optional<ParkingSession> findFirstByRegistrationNumberIgnoreCaseAndExitTimeIsNull(String registrationNumber);
+    Optional<ParkingSession> findFirstByRegisterNumberIgnoreCaseAndExitTimeIsNull(String registerNumber);
 
     Optional<ParkingSession> findFirstBySpaceNumberAndExitTimeIsNull(int spaceNumber);
 }

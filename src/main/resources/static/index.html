@@ -285,8 +285,8 @@
                 <h2 id="entry-title">Drive in</h2>
                 <p>Check in at the gate and choose a free space.</p>
                 <form id="entry-form">
-                    <label for="entry-registration">Registration number</label>
-                    <input id="entry-registration" name="registrationNumber" maxlength="20" autocomplete="off"
+                    <label for="entry-register">Register number</label>
+                    <input id="entry-register" name="registerNumber" maxlength="20" autocomplete="off"
                            placeholder="ABC-123" required>
                     <label for="space-number">Choose a space</label>
                     <select id="space-number" name="spaceNumber" required></select>
@@ -296,10 +296,10 @@
             </section>
             <section class="card" aria-labelledby="exit-title">
                 <h2 id="exit-title">Drive out</h2>
-                <p>Enter the registration number to check out and see the cost.</p>
+                <p>Enter the register number to check out and see the cost.</p>
                 <form id="exit-form">
-                    <label for="exit-registration">Registration number</label>
-                    <input id="exit-registration" name="registrationNumber" maxlength="20" autocomplete="off"
+                    <label for="exit-register">Register number</label>
+                    <input id="exit-register" name="registerNumber" maxlength="20" autocomplete="off"
                            placeholder="ABC-123" required>
                     <button type="submit">Calculate fee and exit</button>
                     <p class="message" id="exit-message" aria-live="polite"></p>
@@ -331,7 +331,7 @@
         status.spaces.forEach(space => {
             const tile = document.createElement('div');
             tile.className = `space ${space.occupied ? 'taken' : 'free'}`;
-            tile.innerHTML = `<span class="car" aria-hidden="true">${space.occupied ? '🚙' : '·'}</span><strong>${space.number}</strong><small>${space.occupied ? escapeHtml(space.registrationNumber) : 'Available'}</small>`;
+            tile.innerHTML = `<span class="car" aria-hidden="true">${space.occupied ? '🚙' : '·'}</span><strong>${space.number}</strong><small>${space.occupied ? escapeHtml(space.registerNumber) : 'Available'}</small>`;
             spacesElement.append(tile);
             if (!space.occupied) {
                 const option = document.createElement('option');
@@ -368,11 +368,11 @@
             const ticket = await request('/api/parking/entry', {
                 method: 'POST',
                 body: JSON.stringify({
-                    registrationNumber: form.get('registrationNumber'),
+                    registerNumber: form.get('registerNumber'),
                     spaceNumber: Number(form.get('spaceNumber'))
                 })
             });
-            showMessage(message, `${ticket.registrationNumber} parked in space ${ticket.spaceNumber}. Welcome!`, 'success');
+            showMessage(message, `${ticket.registerNumber} parked in space ${ticket.spaceNumber}. Welcome!`, 'success');
             event.currentTarget.reset();
             await refreshGarage();
         } catch (error) {
@@ -387,7 +387,7 @@
         const form = new FormData(event.currentTarget);
         try {
             const receipt = await request('/api/parking/exit', {
-                method: 'POST', body: JSON.stringify({registrationNumber: form.get('registrationNumber')})
+                method: 'POST', body: JSON.stringify({registerNumber: form.get('registerNumber')})
             });
             showMessage(message, `Fee: €${receipt.amount} for ${receipt.durationMinutes} minute(s). Have a safe drive!`, 'success');
             event.currentTarget.reset();
