@@ -325,7 +325,7 @@
 
     async function refreshGarage() {
         const status = await request('/api/parking/status');
-        statusElement.textContent = status.full ? 'Garage full' : `${status.occupied} of ${status.capacity} spaces occupied`;
+        statusElement.textContent = status.full ? 'Garage full' : `${status.occupiedSpaces} of ${status.capacity} spaces occupied`;
         spacesElement.replaceChildren();
         spaceSelect.replaceChildren();
         status.spaces.forEach(space => {
@@ -362,8 +362,9 @@
 
     document.querySelector('#entry-form').addEventListener('submit', async event => {
         event.preventDefault();
+        const formElement = event.currentTarget;
         const message = document.querySelector('#entry-message');
-        const form = new FormData(event.currentTarget);
+        const form = new FormData(formElement);
         try {
             const ticket = await request('/api/parking/entry', {
                 method: 'POST',
@@ -373,7 +374,7 @@
                 })
             });
             showMessage(message, `${ticket.registerNumber} parked in space ${ticket.spaceNumber}. Welcome!`, 'success');
-            event.currentTarget.reset();
+            formElement.reset();
             await refreshGarage();
         } catch (error) {
             showMessage(message, error.message, 'error');
@@ -383,14 +384,15 @@
 
     document.querySelector('#exit-form').addEventListener('submit', async event => {
         event.preventDefault();
+        const formElement = event.currentTarget;
         const message = document.querySelector('#exit-message');
-        const form = new FormData(event.currentTarget);
+        const form = new FormData(formElement);
         try {
             const receipt = await request('/api/parking/exit', {
                 method: 'POST', body: JSON.stringify({registerNumber: form.get('registerNumber')})
             });
             showMessage(message, `Fee: €${receipt.amount} for ${receipt.durationMinutes} minute(s). Have a safe drive!`, 'success');
-            event.currentTarget.reset();
+            formElement.reset();
             await refreshGarage();
         } catch (error) {
             showMessage(message, error.message, 'error');
