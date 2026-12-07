@@ -1,23 +1,16 @@
 package com.example.parking.service;
 
 import com.example.parking.api.ParkingException;
-import com.example.parking.api.data.ExitReceipt;
-import com.example.parking.api.data.ParkingSpace;
-import com.example.parking.api.data.ParkingStatus;
-import com.example.parking.api.data.ParkingTicket;
 import com.example.parking.domain.ParkingSession;
 import com.example.parking.domain.ParkingSessionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.IntStream;
 
 @Service
 public class ParkingService {
@@ -31,20 +24,12 @@ public class ParkingService {
     }
 
     @Transactional(readOnly = true)
-    public ParkingStatus status() {
-        List<ParkingSession> activeSessions = repository.findAllByExitTimeIsNullOrderBySpaceNumberAsc();
-
-        List<ParkingSpace> spaces = new ArrayList<>();
-        IntStream.rangeClosed(1, CAPACITY).forEach(i -> {
-            ParkingSession occupied = activeSessions.stream().filter(session -> session.getSpaceNumber() == i).findFirst().orElse(null);
-            ParkingSpace space = new ParkingSpace(i, occupied != null, occupied == null ? null : occupied.getRegisterNumber());
-            spaces.add(space);
-        });
-        return new ParkingStatus(CAPACITY, activeSessions.size(), activeSessions.size() >= CAPACITY, spaces);
+    public List<ParkingSession> getActiveSessions() {
+        return repository.findAllByExitTimeIsNullOrderBySpaceNumberAsc();
     }
 
     @Transactional
-    public ParkingTicket park(String registerNumber, Integer spaceNumber) {
+    public ParkingSession park(String registerNumber, Integer spaceNumber) {
         String register = normalizeRegister(registerNumber);
         if (spaceNumber == null || spaceNumber < 1 || spaceNumber > CAPACITY) {
             throw new ParkingException(HttpStatus.BAD_REQUEST, "Choose a parking space from 1 to " + CAPACITY + ".");
@@ -60,23 +45,20 @@ public class ParkingService {
         }
 
         Instant entryTime = Instant.now();
-        repository.save(new ParkingSession(register, spaceNumber, entryTime));
-        return new ParkingTicket(register, spaceNumber, entryTime);
+        return repository.save(new ParkingSession(register, spaceNumber, entryTime));
     }
 
     @Transactional
-    public ExitReceipt exit(String registerNumber) {
+    public ParkingSession exit(String registerNumber) {
         String register = normalizeRegister(registerNumber);
-        ParkingSession session = repository.findFirstByRegisterNumberIgnoreCaseAndExitTimeIsNull(register).orElseThrow(() -> new ParkingException(HttpStatus.NOT_FOUND, "No parked car has that register."));
+        ParkingSession session = repository.findFirstByRegisterNumberIgnoreCaseAndExitTimeIsNull(register)
+                .orElseThrow(() -> new ParkingException(HttpStatus.NOT_FOUND, "No parked car has that register."));
 
         Instant exitTime = Instant.now();
         Duration duration = Duration.between(session.getEntryTime(), exitTime);
         long amountCents = ParkingPricing.calculateCents(duration);
         session.complete(exitTime, amountCents);
-        repository.save(session);
-
-        long durationMinutes = duration.isNegative() || duration.isZero() ? 0 : (duration.getSeconds() + (duration.getNano() == 0 ? 59 : 60)) / 60;
-        return new ExitReceipt(register, session.getSpaceNumber(), session.getEntryTime(), exitTime, durationMinutes, amountCents, BigDecimal.valueOf(amountCents, 2).toPlainString(), "EUR");
+        return repository.save(session);
     }
 
     private String normalizeRegister(String registerNumber) {
